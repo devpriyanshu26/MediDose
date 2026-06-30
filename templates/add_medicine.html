@@ -1,0 +1,386 @@
+{% extends "base.html" %}
+
+{% block title %}MediDose | Add Medicine{% endblock %}
+{% block description %}MediDose - Add Medicine{% endblock %}
+{% block page_title %}Add Medicine{% endblock %}
+{% set is_login_page = false %}
+
+{% block content %}
+<form class="medicine-form" action="{{ url_for('add_medicine') }}" method="POST" novalidate>
+    <div class="form-section">
+        <h2 class="section-title">Medicine Details</h2>
+        
+        <div class="form-group">
+            <label for="name" class="form-label">Medicine Name <span class="required" aria-hidden="true">*</span></label>
+            <div class="input-wrapper autocomplete-wrapper">
+                <svg class="input-icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24">
+                    <path fill="currentColor" d="M12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/>
+                </svg>
+                <input 
+                    type="text" 
+                    id="name" 
+                    name="name" 
+                    class="form-input autocomplete-input" 
+                    placeholder="e.g., Paracetamol, Ibuprofen..."
+                    required
+                    autocomplete="off"
+                    aria-autocomplete="list"
+                    aria-controls="name-suggestions"
+                >
+                <div class="autocomplete-suggestions" id="name-suggestions" role="listbox" hidden></div>
+            </div>
+        </div>
+
+        <div class="form-row">
+            <div class="form-group">
+                <label for="generic_name" class="form-label">Generic Name</label>
+                <div class="input-wrapper">
+                    <svg class="input-icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24">
+                        <path fill="currentColor" d="M14 2H6c-1.1 0-1.99.9-1.99 2L4 20c0 1.1.89 2 1.99 2H18c1.1 0 2-.9 2-2V8l-6-6zm2 16H8v-2h8v2zm0-4H8v-2h8v2zm-3-5V3.5L18.5 9H13z"/>
+                    </svg>
+                    <input 
+                        type="text" 
+                        id="generic_name" 
+                        name="generic_name" 
+                        class="form-input" 
+                        placeholder="e.g., Paracetamol"
+                        autocomplete="off"
+                    >
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="brand" class="form-label">Brand</label>
+                <div class="input-wrapper">
+                    <svg class="input-icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24">
+                        <path fill="currentColor" d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8zm-1-13h2v6h-2zm0 8h2v2h-2z"/>
+                    </svg>
+                    <input 
+                        type="text" 
+                        id="brand" 
+                        name="brand" 
+                        class="form-input" 
+                        placeholder="e.g., Calpol, Crocin, Dolo"
+                        autocomplete="off"
+                    >
+                </div>
+            </div>
+        </div>
+
+        <div class="form-row">
+            <div class="form-group">
+                <label for="strength" class="form-label">Strength</label>
+                <div class="input-wrapper">
+                    <svg class="input-icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24">
+                        <path fill="currentColor" d="M19.5 10.5c0-.83-.67-1.5-1.5-1.5H6c-.83 0-1.5.67-1.5 1.5s.67 1.5 1.5 1.5H18c.83 0 1.5-.67 1.5-1.5zm-13 2c0-.83.67-1.5 1.5-1.5H18c.83 0 1.5.67 1.5 1.5s-.67 1.5-1.5 1.5H8c-.83 0-1.5-.67-1.5-1.5zm0 4c0-.83.67-1.5 1.5-1.5H12c.83 0 1.5.67 1.5 1.5s-.67 1.5-1.5 1.5H8c-.83 0-1.5-.67-1.5-1.5z"/>
+                    </svg>
+                    <input 
+                        type="text" 
+                        id="strength" 
+                        name="strength" 
+                        class="form-input" 
+                        placeholder="e.g., 500mg, 250mg, 10mg"
+                        autocomplete="off"
+                    >
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="dosage_form" class="form-label">Dosage Form</label>
+                <div class="input-wrapper">
+                    <svg class="input-icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24">
+                        <path fill="currentColor" d="M18 8h-1V6c0-2.76-2.24-5-5-5S7 3.24 7 6v2H6c-1.1 0-2 .9-2 2v10c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V10c0-1.1-.9-2-2-2zm-6 9c-1.1 0-2-.9-2-2s.9-2 2-2 2 .9 2 2-.9 2-2 2zm3.1-9H8.9V6c0-1.71 1.39-3.1 3.1-3.1 1.71 0 3.1 1.39 3.1 3.1v2z"/>
+                    </svg>
+                    <select id="dosage_form" name="dosage_form" class="form-input form-select" autocomplete="off">
+                        <option value="">Select dosage form</option>
+                        <option value="Tablet">Tablet</option>
+                        <option value="Capsule">Capsule</option>
+                        <option value="Syrup">Syrup</option>
+                        <option value="Suspension">Suspension</option>
+                        <option value="Injection">Injection</option>
+                        <option value="Cream">Cream</option>
+                        <option value="Ointment">Ointment</option>
+                        <option value="Gel">Gel</option>
+                        <option value="Drops">Drops (Eye/Ear/Nasal)</option>
+                        <option value="Inhaler">Inhaler</option>
+                        <option value="Nasal Spray">Nasal Spray</option>
+                        <option value="Suppository">Suppository</option>
+                        <option value="Patch">Patch</option>
+                        <option value="Sachet">Sachet/Powder</option>
+                        <option value="Other">Other</option>
+                    </select>
+                </div>
+            </div>
+        </div>
+
+        <div class="form-group">
+            <label for="manufacturer" class="form-label">Manufacturer</label>
+            <div class="input-wrapper">
+                <svg class="input-icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24">
+                    <path fill="currentColor" d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-5 14H7v-2h7v2zm3-4H7v-2h10v2zm0-4H7V7h10v2z"/>
+                </svg>
+                <input 
+                    type="text" 
+                    id="manufacturer" 
+                    name="manufacturer" 
+                    class="form-input" 
+                    placeholder="e.g., GSK, Cipla, Sun Pharma"
+                    autocomplete="off"
+                >
+            </div>
+        </div>
+
+        <div class="form-row">
+            <div class="form-group">
+                <label for="dosage" class="form-label">Dosage <span class="required" aria-hidden="true">*</span></label>
+                <div class="input-wrapper">
+                    <svg class="input-icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24">
+                        <path fill="currentColor" d="M19.5 10.5c0-.83-.67-1.5-1.5-1.5H6c-.83 0-1.5.67-1.5 1.5s.67 1.5 1.5 1.5H18c.83 0 1.5-.67 1.5-1.5zm-13 2c0-.83.67-1.5 1.5-1.5H18c.83 0 1.5.67 1.5 1.5s-.67 1.5-1.5 1.5H8c-.83 0-1.5-.67-1.5-1.5zm0 4c0-.83.67-1.5 1.5-1.5H12c.83 0 1.5.67 1.5 1.5s-.67 1.5-1.5 1.5H8c-.83 0-1.5-.67-1.5-1.5z"/>
+                    </svg>
+                    <input 
+                        type="text" 
+                        id="dosage" 
+                        name="dosage" 
+                        class="form-input" 
+                        placeholder="e.g., 1 tablet, 5ml, 1 capsule"
+                        required
+                        autocomplete="off"
+                    >
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="frequency" class="form-label">Frequency <span class="required" aria-hidden="true">*</span></label>
+                <div class="input-wrapper">
+                    <svg class="input-icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24">
+                        <path fill="currentColor" d="M11.99 2C6.47 2 2 6.48 2 12s4.47 10 9.99 10C17.52 22 22 17.52 22 12S17.52 2 11.99 2zM12 20c-4.42 0-8-3.58-8-8s3.58-8 8-8 8 3.58 8 8-3.58 8-8 8zm.5-13H11v6l5.25 3.15.75-1.23-4.5-2.67z"/>
+                    </svg>
+                    <select id="frequency" name="frequency" class="form-input form-select" required>
+                        <option value="">Select frequency</option>
+                        <option value="Once Daily">Once Daily</option>
+                        <option value="Twice Daily">Twice Daily</option>
+                        <option value="Three Times Daily">Three Times Daily</option>
+                        <option value="Four Times Daily">Four Times Daily</option>
+                        <option value="Every 4 Hours">Every 4 Hours</option>
+                        <option value="Every 6 Hours">Every 6 Hours</option>
+                        <option value="Every 8 Hours">Every 8 Hours</option>
+                        <option value="Every 12 Hours">Every 12 Hours</option>
+                        <option value="As Needed (PRN)">As Needed (PRN)</option>
+                        <option value="Weekly">Weekly</option>
+                        <option value="Alternate Days">Alternate Days</option>
+                    </select>
+                </div>
+            </div>
+        </div>
+
+        <div class="form-group">
+            <label for="time" class="form-label">Time <span class="required" aria-hidden="true">*</span></label>
+            <div class="input-wrapper">
+                <svg class="input-icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24">
+                    <path fill="currentColor" d="M11.99 2C6.47 2 2 6.48 2 12s4.47 10 9.99 10C17.52 22 22 17.52 22 12S17.52 2 11.99 2zM12 20c-4.42 0-8-3.58-8-8s3.58-8 8-8 8 3.58 8 8-3.58 8-8 8zm.5-13H11v6l5.25 3.15.75-1.23-4.5-2.67z"/>
+                </svg>
+                <input 
+                    type="time" 
+                    id="time" 
+                    name="time" 
+                    class="form-input form-time" 
+                    required
+                >
+            </div>
+        </div>
+
+        <div class="form-group">
+            <label for="notes" class="form-label">Notes (Optional)</label>
+            <div class="input-wrapper textarea-wrapper">
+                <svg class="input-icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24">
+                    <path fill="currentColor" d="M14 2H6c-1.1 0-1.99.9-1.99 2L4 20c0 1.1.89 2 1.99 2H18c1.1 0 2-.9 2-2V8l-6-6zm2 16H8v-2h8v2zm0-4H8v-2h8v2zm-3-5V3.5L18.5 9H13z"/>
+                </svg>
+                <textarea 
+                    id="notes" 
+                    name="notes" 
+                    class="form-input form-textarea" 
+                    placeholder="Any additional instructions or notes..."
+                    rows="4"
+                    autocomplete="off"
+                ></textarea>
+            </div>
+        </div>
+    </div>
+
+    <div class="form-actions">
+        <a href="{{ url_for('dashboard') }}" class="btn btn-secondary">Cancel</a>
+        <button type="submit" class="btn btn-primary">
+            <span class="btn-text">Add Medicine</span>
+            <svg class="btn-icon" aria-hidden="true" viewBox="0 0 24 24">
+                <path fill="currentColor" d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z"/>
+            </svg>
+        </button>
+    </div>
+</form>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const nameInput = document.getElementById('name');
+        const suggestionsContainer = document.getElementById('name-suggestions');
+        let debounceTimer = null;
+        let selectedIndex = -1;
+        let suggestions = [];
+
+        // Fetch autocomplete suggestions
+        async function fetchSuggestions(query) {
+            if (query.length < 1) {
+                hideSuggestions();
+                return;
+            }
+
+            try {
+                const response = await fetch(`/api/medicines/autocomplete?q=${encodeURIComponent(query)}`);
+                const data = await response.json();
+                suggestions = data;
+                renderSuggestions();
+            } catch (error) {
+                console.error('Autocomplete error:', error);
+                hideSuggestions();
+            }
+        }
+
+        function renderSuggestions() {
+            if (suggestions.length === 0) {
+                hideSuggestions();
+                return;
+            }
+
+            suggestionsContainer.innerHTML = suggestions.map((med, index) => `
+                <div class="autocomplete-item" data-index="${index}" role="option" tabindex="-1">
+                    <div class="suggestion-main">
+                        <span class="suggestion-name">${escapeHtml(med.name)}</span>
+                        <span class="suggestion-strength">${escapeHtml(med.strength || '')}</span>
+                    </div>
+                    <div class="suggestion-details">
+                        ${med.generic_name && med.generic_name !== med.name ? `<span class="suggestion-generic">${escapeHtml(med.generic_name)}</span>` : ''}
+                        ${med.brand ? `<span class="suggestion-brand">${escapeHtml(med.brand)}</span>` : ''}
+                        ${med.manufacturer ? `<span class="suggestion-manufacturer">${escapeHtml(med.manufacturer)}</span>` : ''}
+                        ${med.dosage_form ? `<span class="suggestion-form">${escapeHtml(med.dosage_form)}</span>` : ''}
+                    </div>
+                </div>
+            `).join('');
+
+            suggestionsContainer.hidden = false;
+            selectedIndex = -1;
+
+            // Add click handlers
+            suggestionsContainer.querySelectorAll('.autocomplete-item').forEach(item => {
+                item.addEventListener('click', () => selectSuggestion(parseInt(item.dataset.index)));
+                item.addEventListener('mouseenter', () => {
+                    selectedIndex = parseInt(item.dataset.index);
+                    updateSelection();
+                });
+            });
+        }
+
+        function updateSelection() {
+            suggestionsContainer.querySelectorAll('.autocomplete-item').forEach((item, index) => {
+                item.classList.toggle('selected', index === selectedIndex);
+            });
+        }
+
+        function selectSuggestion(index) {
+            if (index >= 0 && index < suggestions.length) {
+                const med = suggestions[index];
+                nameInput.value = med.name;
+                
+                // Auto-fill other fields
+                document.getElementById('generic_name').value = med.generic_name || '';
+                document.getElementById('brand').value = med.brand || '';
+                document.getElementById('strength').value = med.strength || '';
+                document.getElementById('dosage_form').value = med.dosage_form || '';
+                document.getElementById('manufacturer').value = med.manufacturer || '';
+                
+                hideSuggestions();
+                nameInput.focus();
+            }
+        }
+
+        function hideSuggestions() {
+            suggestionsContainer.hidden = true;
+            suggestionsContainer.innerHTML = '';
+            selectedIndex = -1;
+        }
+
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        // Event listeners
+        nameInput.addEventListener('input', function() {
+            clearTimeout(debounceTimer);
+            debounceTimer = setTimeout(() => {
+                fetchSuggestions(this.value.trim());
+            }, 150);
+        });
+
+        nameInput.addEventListener('focus', function() {
+            if (this.value.trim().length >= 1) {
+                fetchSuggestions(this.value.trim());
+            }
+        });
+
+        nameInput.addEventListener('keydown', function(e) {
+            if (suggestionsContainer.hidden) return;
+
+            switch (e.key) {
+                case 'ArrowDown':
+                    e.preventDefault();
+                    selectedIndex = Math.min(selectedIndex + 1, suggestions.length - 1);
+                    updateSelection();
+                    break;
+                case 'ArrowUp':
+                    e.preventDefault();
+                    selectedIndex = Math.max(selectedIndex - 1, 0);
+                    updateSelection();
+                    break;
+                case 'Enter':
+                    if (selectedIndex >= 0) {
+                        e.preventDefault();
+                        selectSuggestion(selectedIndex);
+                    }
+                    break;
+                case 'Escape':
+                    hideSuggestions();
+                    break;
+            }
+        });
+
+        // Hide suggestions when clicking outside
+        document.addEventListener('click', function(e) {
+            if (!nameInput.contains(e.target) && !suggestionsContainer.contains(e.target)) {
+                hideSuggestions();
+            }
+        });
+
+        // Form validation feedback
+        const form = document.querySelector('.medicine-form');
+        const inputs = form.querySelectorAll('input[required], select[required]');
+        
+        inputs.forEach(input => {
+            input.addEventListener('blur', function() {
+                if (!this.value.trim()) {
+                    this.classList.add('error');
+                } else {
+                    this.classList.remove('error');
+                }
+            });
+            
+            input.addEventListener('input', function() {
+                if (this.value.trim()) {
+                    this.classList.remove('error');
+                }
+            });
+        });
+    });
+</script>
+{% endblock %}

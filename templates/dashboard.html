@@ -1,0 +1,562 @@
+{% extends "base.html" %}
+
+{% block title %}MediDose | Dashboard{% endblock %}
+{% block description %}MediDose - Your Personal Medicine Dashboard{% endblock %}
+{% block page_title %}Dashboard{% endblock %}
+{% set is_login_page = false %}
+
+{% block header_left %}
+    <!-- No back button on dashboard -->
+{% endblock %}
+
+{% block content %}
+{% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+        <div class="flash-messages" role="alert" aria-live="polite">
+            {% for category, message in messages %}
+                <div class="flash-message flash-{{ category }}">
+                    {{ message }}
+                </div>
+            {% endfor %}
+        </div>
+    {% endif %}
+{% endwith %}
+
+<section class="dashboard-cards" aria-label="Dashboard Actions">
+    <a href="{{ url_for('add_medicine') }}" class="dashboard-card">
+        <div class="card-icon-wrapper">
+            <svg class="card-icon" aria-hidden="true" viewBox="0 0 24 24" width="28" height="28">
+                <path fill="currentColor" d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z"/>
+            </svg>
+        </div>
+        <div class="card-content">
+            <h3 class="card-title">Add Medicine</h3>
+            <p class="card-description">Add a new medicine to your schedule</p>
+        </div>
+        <svg class="card-arrow" aria-hidden="true" viewBox="0 0 24 24" width="20" height="20">
+            <path fill="currentColor" d="M8.59 16.59L13.17 12 8.59 7.41 10 6l6 6-6 6-1.41-1.41z"/>
+        </svg>
+    </a>
+
+    <a href="{{ url_for('search_medicine') }}" class="dashboard-card">
+        <div class="card-icon-wrapper">
+            <svg class="card-icon" aria-hidden="true" viewBox="0 0 24 24" width="28" height="28">
+                <path fill="currentColor" d="M15.5 14h-.79l-.28-.27C15.41 12.59 16 11.11 16 9.5 16 5.91 13.09 3 9.5 3S3 5.91 3 9.5 5.91 16 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/>
+            </svg>
+        </div>
+        <div class="card-content">
+            <h3 class="card-title">Search Medicine</h3>
+            <p class="card-description">Find medicines in your collection</p>
+        </div>
+        <svg class="card-arrow" aria-hidden="true" viewBox="0 0 24 24" width="20" height="20">
+            <path fill="currentColor" d="M8.59 16.59L13.17 12 8.59 7.41 10 6l6 6-6 6-1.41-1.41z"/>
+        </svg>
+    </a>
+
+    <a href="{{ url_for('view_medicines') }}" class="dashboard-card">
+        <div class="card-icon-wrapper">
+            <svg class="card-icon" aria-hidden="true" viewBox="0 0 24 24" width="28" height="28">
+                <path fill="currentColor" d="M4 6h18V4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h18v-2H4V6zm10-4c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm0 16c-1.1 0-2-.9-2-2s.9-2 2-2 2 .9 2 2-.9 2-2 2z"/>
+            </svg>
+        </div>
+        <div class="card-content">
+            <h3 class="card-title">View Medicines</h3>
+            <p class="card-description">See all your medicines ({{ medicines_count }})</p>
+        </div>
+        <svg class="card-arrow" aria-hidden="true" viewBox="0 0 24 24" width="20" height="20">
+            <path fill="currentColor" d="M8.59 16.59L13.17 12 8.59 7.41 10 6l6 6-6 6-1.41-1.41z"/>
+        </svg>
+    </a>
+</section>
+
+<section class="quick-stats" aria-label="Quick Statistics">
+    <div class="stat-card">
+        <div class="stat-icon">
+            <svg aria-hidden="true" viewBox="0 0 24 24" width="24" height="24">
+                <path fill="currentColor" d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z"/>
+            </svg>
+        </div>
+        <div class="stat-info">
+            <span class="stat-value" id="totalMedicines">{{ medicines_count }}</span>
+            <span class="stat-label">Total Medicines</span>
+        </div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-icon">
+            <svg aria-hidden="true" viewBox="0 0 24 24" width="24" height="24">
+                <path fill="currentColor" d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8zm-1-13h2v6h-2zm0 8h2v2h-2z"/>
+            </svg>
+        </div>
+        <div class="stat-info">
+            <span class="stat-value" id="upcomingDoses">{{ upcoming_doses }}</span>
+            <span class="stat-label">Upcoming Doses Today</span>
+        </div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-icon">
+            <svg aria-hidden="true" viewBox="0 0 24 24" width="24" height="24">
+                <path fill="currentColor" d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41L9 16.17z"/>
+            </svg>
+        </div>
+        <div class="stat-info">
+            <span class="stat-value" id="takenToday">{{ taken_today }}</span>
+            <span class="stat-label">Taken Today</span>
+        </div>
+    </div>
+</section>
+
+<!-- Today's Doses Section -->
+<section class="today-doses" aria-label="Today's Medicine Doses">
+    <div class="section-header">
+        <h2 class="section-title">Today's Schedule</h2>
+        <button type="button" class="btn btn-secondary btn-sm" id="generateDosesBtn">
+            <svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16">
+                <path fill="currentColor" d="M12 4V1L10 1 10 4H7v2h3v7h2V7h3V5h-3V1h-2zM18 13H6c-1.1 0-2 .9-2 2v8c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2v-8c0-1.1-.9-2-2-2zm0 10H6V13h12v10z"/>
+            </svg>
+            <span>Generate Today's Doses</span>
+        </button>
+    </div>
+    
+    <div id="todayDosesList" class="today-doses-list">
+        <div class="loading-state">
+            <div class="spinner"></div>
+            <p>Loading today's doses...</p>
+        </div>
+    </div>
+</section>
+
+<!-- Upcoming Medicines Section -->
+<section class="upcoming-medicines" aria-label="Upcoming Medicines">
+    <div class="section-header">
+        <h2 class="section-title">Upcoming Medicines</h2>
+    </div>
+    
+    <div id="upcomingMedicinesList" class="today-doses-list">
+        <div class="loading-state">
+            <div class="spinner"></div>
+            <p>Loading upcoming medicines...</p>
+        </div>
+    </div>
+</section>
+
+<!-- Taken Today Section -->
+<section class="taken-today" aria-label="Medicines Taken Today">
+    <div class="section-header">
+        <h2 class="section-title">Taken Today</h2>
+    </div>
+    
+    <div id="takenTodayList" class="today-doses-list">
+        <div class="loading-state">
+            <div class="spinner"></div>
+            <p>Loading taken medicines...</p>
+        </div>
+    </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const greetingName = document.getElementById('greetingName');
+        if (greetingName) {
+            greetingName.style.opacity = '0';
+            greetingName.style.transform = 'translateY(20px)';
+            setTimeout(() => {
+                greetingName.style.transition = 'opacity 0.8s cubic-bezier(0.16, 1, 0.3, 1), transform 0.8s cubic-bezier(0.16, 1, 0.3, 1)';
+                greetingName.style.opacity = '1';
+                greetingName.style.transform = 'translateY(0)';
+            }, 100);
+        }
+
+        const cards = document.querySelectorAll('.dashboard-card');
+        cards.forEach((card, index) => {
+            card.style.opacity = '0';
+            card.style.transform = 'translateY(30px)';
+            setTimeout(() => {
+                card.style.transition = 'opacity 0.6s cubic-bezier(0.16, 1, 0.3, 1), transform 0.6s cubic-bezier(0.16, 1, 0.3, 1)';
+                card.style.opacity = '1';
+                card.style.transform = 'translateY(0)';
+            }, 200 + index * 100);
+        });
+
+        const statCards = document.querySelectorAll('.stat-card');
+        statCards.forEach((card, index) => {
+            card.style.opacity = '0';
+            card.style.transform = 'translateY(20px)';
+            setTimeout(() => {
+                card.style.transition = 'opacity 0.5s cubic-bezier(0.16, 1, 0.3, 1), transform 0.5s cubic-bezier(0.16, 1, 0.3, 1)';
+                card.style.opacity = '1';
+                card.style.transform = 'translateY(0)';
+            }, 600 + index * 80);
+        });
+
+        // Load today's doses
+        loadTodayDoses();
+        loadUpcomingMedicines();
+        loadTakenToday();
+        
+        // Generate doses button
+        const generateBtn = document.getElementById('generateDosesBtn');
+        if (generateBtn) {
+            generateBtn.addEventListener('click', generateTodayDoses);
+        }
+    });
+
+    function getStatusHtml(dose) {
+        if (dose.status === 'pending') {
+            return `
+                <button type="button" class="btn btn-primary btn-sm mark-taken-btn" data-dose-id="${dose.id}" aria-label="Mark as taken">
+                    <svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16">
+                        <path fill="currentColor" d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41L9 16.17z"/>
+                    </svg>
+                    <span>Mark Taken</span>
+                </button>
+            `;
+        }
+        if (dose.status === 'taken') {
+            return `
+                <span class="status-badge status-taken">
+                    <svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16">
+                        <path fill="currentColor" d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41L9 16.17z"/>
+                    </svg>
+                    Taken
+                </span>
+            `;
+        }
+        return `<span class="status-badge status-skipped">Skipped</span>`;
+    }
+
+    async function loadTodayDoses() {
+        const container = document.getElementById('todayDosesList');
+        try {
+            const response = await fetch('/api/doses/today');
+            const doses = await response.json();
+            
+            if (doses.length === 0) {
+                container.innerHTML = `
+                    <div class="empty-state">
+                        <svg class="empty-icon" aria-hidden="true" viewBox="0 0 24 24" width="48" height="48">
+                            <path fill="currentColor" d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8zm-1-13h2v6h-2zm0 8h2v2h-2z"/>
+                        </svg>
+                        <h3 class="empty-title">No doses scheduled</h3>
+                        <p class="empty-description">Click "Generate Today's Doses" to create your schedule.</p>
+                    </div>
+                `;
+                return;
+            }
+            
+            container.innerHTML = doses.map(dose => `
+                <article class="dose-card ${dose.status}" data-dose-id="${dose.id}">
+                    <div class="dose-info">
+                        <div class="dose-medicine">
+                            <h4 class="dose-name">${dose.name}</h4>
+                            <span class="dose-dosage">${dose.dosage || ''}</span>
+                        </div>
+                        <div class="dose-time-wrapper">
+                            <svg class="time-icon" aria-hidden="true" viewBox="0 0 24 24" width="16" height="16">
+                                <path fill="currentColor" d="M11.99 2C6.47 2 2 6.48 2 12s4.47 10 9.99 10C17.52 22 22 17.52 22 12S17.52 2 11.99 2zM12 20c-4.42 0-8-3.58-8-8s3.58-8 8-8 8 3.58 8 8-3.58 8-8 8zm.5-13H11v6l5.25 3.15.75-1.23-4.5-2.67z"/>
+                            </svg>
+                            <span class="dose-time">${formatTime(dose.dose_time)}</span>
+                        </div>
+                    </div>
+                    <div class="dose-status">
+                        ${getStatusHtml(dose)}
+                    </div>
+                </article>
+            `).join('');
+            
+            // Add click handlers for mark taken buttons
+            container.querySelectorAll('.mark-taken-btn').forEach(btn => {
+                btn.addEventListener('click', handleMarkTaken);
+            });
+        } catch (error) {
+            console.error('Error loading doses:', error);
+            container.innerHTML = `
+                <div class="empty-state">
+                    <p class="empty-title">Error loading doses</p>
+                    <button type="button" class="btn btn-secondary" onclick="loadTodayDoses()">Retry</button>
+                </div>
+            `;
+        }
+    }
+
+    async function handleMarkTaken(event) {
+        const btn = event.currentTarget;
+        const doseId = btn.dataset.doseId;
+        
+        // Disable button and show loading
+        btn.disabled = true;
+        btn.innerHTML = '<div class="spinner-sm"></div>';
+        
+        try {
+            const response = await fetch('/api/doses/mark-taken', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ dose_id: doseId })
+            });
+            
+            const data = await response.json();
+            
+            if (data.success) {
+                showToast('Medicine marked as taken!', 'success');
+                
+                // Update UI immediately
+                const doseCard = btn.closest('.dose-card');
+                doseCard.classList.remove('pending');
+                doseCard.classList.add('taken');
+                
+                const statusDiv = doseCard.querySelector('.dose-status');
+                statusDiv.innerHTML = `
+                    <span class="status-badge status-taken">
+                        <svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16">
+                            <path fill="currentColor" d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41L9 16.17z"/>
+                        </svg>
+                        Taken
+                    </span>
+                `;
+                
+                // Update stats
+                updateStats(1, -1);
+            } else {
+                showToast(data.error || 'Failed to mark as taken', 'error');
+                btn.disabled = false;
+                btn.innerHTML = `
+                    <svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16">
+                        <path fill="currentColor" d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41L9 16.17z"/>
+                    </svg>
+                    <span>Mark Taken</span>
+                `;
+            }
+        } catch (error) {
+            console.error('Error marking dose:', error);
+            showToast('Failed to mark as taken. Please try again.', 'error');
+            btn.disabled = false;
+            btn.innerHTML = `
+                <svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16">
+                    <path fill="currentColor" d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41L9 16.17z"/>
+                </svg>
+                <span>Mark Taken</span>
+            `;
+        }
+    }
+
+    async function generateTodayDoses() {
+        const btn = document.getElementById('generateDosesBtn');
+        btn.disabled = true;
+        btn.innerHTML = '<div class="spinner-sm"></div> Generating...';
+        
+        try {
+            const response = await fetch('/api/doses/generate-today', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' }
+            });
+            
+            const data = await response.json();
+            
+            if (data.success) {
+                showToast(`Generated ${data.generated} doses for today`, 'success');
+                loadTodayDoses();
+            } else {
+                showToast(data.error || 'Failed to generate doses', 'error');
+            }
+        } catch (error) {
+            console.error('Error generating doses:', error);
+            showToast('Failed to generate doses. Please try again.', 'error');
+        } finally {
+            btn.disabled = false;
+            btn.innerHTML = `
+                <svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16">
+                    <path fill="currentColor" d="M12 4V1L10 1 10 4H7v2h3v7h2V7h3V5h-3V1h-2zM18 13H6c-1.1 0-2 .9-2 2v8c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2v-8c0-1.1-.9-2-2-2zm0 10H6V13h12v10z"/>
+                </svg>
+                <span>Generate Today's Doses</span>
+            `;
+        }
+    }
+
+    function updateStats(takenChange, upcomingChange) {
+        const takenEl = document.getElementById('takenToday');
+        const upcomingEl = document.getElementById('upcomingDoses');
+        
+        if (takenEl) takenEl.textContent = parseInt(takenEl.textContent) + takenChange;
+        if (upcomingEl) upcomingEl.textContent = parseInt(upcomingEl.textContent) + upcomingChange;
+    }
+
+    function formatTime(timeStr) {
+        if (!timeStr) return '';
+        const [hours, minutes] = timeStr.split(':');
+        const hour = parseInt(hours);
+        const ampm = hour >= 12 ? 'PM' : 'AM';
+        const displayHour = hour % 12 || 12;
+        return `${displayHour}:${minutes} ${ampm}`;
+    }
+
+    function showToast(message, type = 'info') {
+        // Use existing toast system if available
+        if (window.MediDosePWA && window.MediDosePWA.showToast) {
+            window.MediDosePWA.showToast(message, type);
+        } else {
+            // Simple fallback
+            const toast = document.createElement('div');
+            toast.className = `toast toast-${type}`;
+            toast.textContent = message;
+            document.body.appendChild(toast);
+            setTimeout(() => toast.remove(), 3000);
+        }
+    }
+    
+    async function loadUpcomingMedicines() {
+        const container = document.getElementById('upcomingMedicinesList');
+        if (!container) return;
+        
+        try {
+            const response = await fetch('/api/doses/today');
+            const doses = await response.json();
+            
+            // Filter to only pending doses with future times
+            const now = new Date();
+            const currentTime = now.toTimeString().slice(0, 5);
+            
+            const upcomingDoses = doses.filter(dose => 
+                dose.status === 'pending' && dose.dose_time > currentTime
+            ).sort((a, b) => a.dose_time.localeCompare(b.dose_time));
+            
+            if (upcomingDoses.length === 0) {
+                container.innerHTML = `
+                    <div class="empty-state">
+                        <svg class="empty-icon" aria-hidden="true" viewBox="0 0 24 24" width="48" height="48">
+                            <path fill="currentColor" d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8zm-1-13h2v6h-2zm0 8h2v2h-2z"/>
+                        </svg>
+                        <h3 class="empty-title">No upcoming medicines</h3>
+                        <p class="empty-description">All doses for today are taken or past due.</p>
+                    </div>
+                `;
+                return;
+            }
+            
+            container.innerHTML = upcomingDoses.map(dose => `
+                <article class="dose-card ${dose.status}" data-dose-id="${dose.id}">
+                    <div class="dose-info">
+                        <div class="dose-medicine">
+                            <h4 class="dose-name">${dose.name}</h4>
+                            <span class="dose-dosage">${dose.dosage || ''}</span>
+                        </div>
+                        <div class="dose-time-wrapper">
+                            <svg class="time-icon" aria-hidden="true" viewBox="0 0 24 24" width="16" height="16">
+                                <path fill="currentColor" d="M11.99 2C6.47 2 2 6.48 2 12s4.47 10 9.99 10C17.52 22 22 17.52 22 12S17.52 2 11.99 2zM12 20c-4.42 0-8-3.58-8-8s3.58-8 8-8 8 3.58 8 8-3.58 8-8 8zm.5-13H11v6l5.25 3.15.75-1.23-4.5-2.67z"/>
+                            </svg>
+                            <span class="dose-time">${formatTime(dose.dose_time)}</span>
+                            <span class="time-until">${getTimeUntil(dose.dose_time)}</span>
+                        </div>
+                    </div>
+                    <div class="dose-status">
+                        <span class="status-badge status-pending">Pending</span>
+                    </div>
+                </article>
+            `).join('');
+        } catch (error) {
+            console.error('Error loading upcoming medicines:', error);
+            container.innerHTML = `
+                <div class="empty-state">
+                    <p class="empty-title">Error loading upcoming medicines</p>
+                </div>
+            `;
+        }
+    }
+    
+    async function loadTakenToday() {
+        const container = document.getElementById('takenTodayList');
+        if (!container) return;
+        
+        try {
+            const response = await fetch('/api/doses/today');
+            const doses = await response.json();
+            
+            // Filter to only taken doses
+            const takenDoses = doses.filter(dose => dose.status === 'taken')
+                .sort((a, b) => {
+                    // Sort by taken_at descending (most recent first)
+                    if (!a.taken_at && !b.taken_at) return 0;
+                    if (!a.taken_at) return 1;
+                    if (!b.taken_at) return -1;
+                    return new Date(b.taken_at) - new Date(a.taken_at);
+                });
+            
+            if (takenDoses.length === 0) {
+                container.innerHTML = `
+                    <div class="empty-state">
+                        <svg class="empty-icon" aria-hidden="true" viewBox="0 0 24 24" width="48" height="48">
+                            <path fill="currentColor" d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8zm-1-13h2v6h-2zm0 8h2v2h-2z"/>
+                        </svg>
+                        <h3 class="empty-title">No medicines taken today</h3>
+                        <p class="empty-description">Your completed doses will appear here.</p>
+                    </div>
+                `;
+                return;
+            }
+            
+            container.innerHTML = takenDoses.map(dose => `
+                <article class="dose-card ${dose.status}" data-dose-id="${dose.id}">
+                    <div class="dose-info">
+                        <div class="dose-medicine">
+                            <h4 class="dose-name">${dose.name}</h4>
+                            <span class="dose-dosage">${dose.dosage || ''}</span>
+                        </div>
+                        <div class="dose-time-wrapper">
+                            <svg class="time-icon" aria-hidden="true" viewBox="0 0 24 24" width="16" height="16">
+                                <path fill="currentColor" d="M11.99 2C6.47 2 2 6.48 2 12s4.47 10 9.99 10C17.52 22 22 17.52 22 12S17.52 2 11.99 2zM12 20c-4.42 0-8-3.58-8-8s3.58-8 8-8 8 3.58 8 8-3.58 8-8 8zm.5-13H11v6l5.25 3.15.75-1.23-4.5-2.67z"/>
+                            </svg>
+                            <span class="dose-time">${formatTime(dose.dose_time)}</span>
+                            ${dose.taken_at ? `<span class="time-taken">Taken ${formatTime(new Date(dose.taken_at).toTimeString().slice(0, 5))}</span>` : ''}
+                        </div>
+                    </div>
+                    <div class="dose-status">
+                        <span class="status-badge status-taken">
+                            <svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16">
+                                <path fill="currentColor" d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41L9 16.17z"/>
+                            </svg>
+                            Taken
+                        </span>
+                    </div>
+                </article>
+            `).join('');
+        } catch (error) {
+            console.error('Error loading taken medicines:', error);
+            container.innerHTML = `
+                <div class="empty-state">
+                    <p class="empty-title">Error loading taken medicines</p>
+                </div>
+            `;
+        }
+    }
+    
+    function getTimeUntil(timeStr) {
+        if (!timeStr) return '';
+        const now = new Date();
+        const [hours, minutes] = timeStr.split(':');
+        const targetTime = new Date();
+        targetTime.setHours(parseInt(hours), parseInt(minutes), 0, 0);
+        
+        const diffMs = targetTime - now;
+        if (diffMs <= 0) return '';
+        
+        const diffMins = Math.floor(diffMs / 60000);
+        const diffHours = Math.floor(diffMins / 60);
+        const remainingMins = diffMins % 60;
+        
+        if (diffHours > 0) {
+            return `in ${diffHours}h ${remainingMins}m`;
+        } else {
+            return `in ${diffMins}m`;
+        }
+    }
+</script>
+
+<style>
+    @media (prefers-reduced-motion: reduce) {
+        * {
+            animation-duration: 0.01ms !important;
+            transition-duration: 0.01ms !important;
+        }
+    }
+</style>
+{% endblock %}

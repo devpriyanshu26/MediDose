@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="description" content="{% block description %}MediDose - Your Personal Medicine Reminder System{% endblock %}">
+    <meta name="theme-color" content="#0b7dda">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <meta name="apple-mobile-web-app-title" content="MediDose">
+    <meta name="mobile-web-app-capable" content="yes">
+    
+    <title>{% block title %}MediDose{% endblock %}</title>
+    
+    <!-- PWA Manifest -->
+    <link rel="manifest" href="{{ url_for('static', filename='manifest.json') }}">
+    
+    <!-- Icons -->
+    <link rel="icon" type="image/png" sizes="192x192" href="{{ url_for('static', filename='icons/icon-192.png') }}">
+    <link rel="icon" type="image/png" sizes="512x512" href="{{ url_for('static', filename='icons/icon-512.png') }}">
+    <link rel="apple-touch-icon" sizes="180x180" href="{{ url_for('static', filename='icons/icon-180.png') }}">
+    <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='icons/icon.svg') }}">
+    
+    <!-- Splash Screens (iOS) -->
+    <link rel="apple-touch-startup-image" href="{{ url_for('static', filename='splash/iphone-se.png') }}" media="(device-width: 375px) and (device-height: 667px) and (-webkit-device-pixel-ratio: 2)">
+    <link rel="apple-touch-startup-image" href="{{ url_for('static', filename='splash/iphone-8.png') }}" media="(device-width: 375px) and (device-height: 667px) and (-webkit-device-pixel-ratio: 2)">
+    <link rel="apple-touch-startup-image" href="{{ url_for('static', filename='splash/iphone-8-plus.png') }}" media="(device-width: 414px) and (device-height: 736px) and (-webkit-device-pixel-ratio: 3)">
+    <link rel="apple-touch-startup-image" href="{{ url_for('static', filename='splash/iphone-x.png') }}" media="(device-width: 375px) and (device-height: 812px) and (-webkit-device-pixel-ratio: 3)">
+    <link rel="apple-touch-startup-image" href="{{ url_for('static', filename='splash/iphone-xr.png') }}" media="(device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 2)">
+    <link rel="apple-touch-startup-image" href="{{ url_for('static', filename='splash/iphone-12.png') }}" media="(device-width: 390px) and (device-height: 844px) and (-webkit-device-pixel-ratio: 3)">
+    <link rel="apple-touch-startup-image" href="{{ url_for('static', filename='splash/iphone-12-pro.png') }}" media="(device-width: 390px) and (device-height: 844px) and (-webkit-device-pixel-ratio: 3)">
+    <link rel="apple-touch-startup-image" href="{{ url_for('static', filename='splash/ipad.png') }}" media="(device-width: 768px) and (device-height: 1024px) and (-webkit-device-pixel-ratio: 2)">
+    <link rel="apple-touch-startup-image" href="{{ url_for('static', filename='splash/ipad-pro.png') }}" media="(device-width: 834px) and (device-height: 1112px) and (-webkit-device-pixel-ratio: 2)">
+    <link rel="apple-touch-startup-image" href="{{ url_for('static', filename='splash/ipad-pro-12.png') }}" media="(device-width: 1024px) and (device-height: 1366px) and (-webkit-device-pixel-ratio: 2)">
+    
+    <!-- Preconnect for fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Styles -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    
+    {% block extra_head %}{% endblock %}
+</head>
+<body class="{% block body_class %}{% endblock %}" data-user-logged-in="{{ 'true' if user else 'false' }}">
+    <!-- Install Prompt Banner -->
+    <div id="install-banner" class="install-banner" hidden role="banner" aria-live="polite">
+        <div class="install-banner-content">
+            <div class="install-banner-info">
+                <svg class="install-banner-icon" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true">
+                    <path fill="currentColor" d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z"/>
+                </svg>
+                <div>
+                    <strong>Install MediDose</strong>
+                    <span>Add to home screen for offline access & reminders</span>
+                </div>
+            </div>
+            <div class="install-banner-actions">
+                <button type="button" id="install-btn" class="btn btn-primary btn-sm">Install</button>
+                <button type="button" id="dismiss-install" class="btn btn-ghost btn-sm" aria-label="Dismiss">✕</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Update Available Banner -->
+    <div id="update-banner" class="update-banner" hidden role="alert" aria-live="polite">
+        <div class="update-banner-content">
+            <svg class="update-banner-icon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
+                <path fill="currentColor" d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 17h-2v-2h2v2zm0-4h-2V7h2v8z"/>
+            </svg>
+            <span>A new version of MediDose is available!</span>
+            <button type="button" id="update-btn" class="btn btn-primary btn-sm">Refresh</button>
+        </div>
+    </div>
+
+    {% block header %}
+    <header class="dashboard-header" role="banner">
+        <div class="header-content">
+            <div class="greeting-section">
+                {% block header_left %}
+                {% if not is_login_page %}
+                <a href="{{ url_for('dashboard') }}" class="back-btn" aria-label="Back to Dashboard">
+                    <svg aria-hidden="true" viewBox="0 0 24 24" width="24" height="24">
+                        <path fill="currentColor" d="M15.41 16.59L10.83 12l4.58-4.59L14 6l-6 6 6 6 1.41-1.41z"/>
+                    </svg>
+                </a>
+                {% endif %}
+                {% endblock %}
+                <h1 class="{% block title_class %}page-title{% endblock %}">{% block page_title %}{% endblock %}</h1>
+            </div>
+            <div class="header-actions">
+                {% block header_right %}
+                {% if user %}
+                <a href="{{ url_for('profile') }}" class="profile-icon" aria-label="Profile">
+                    <span class="avatar-initial">{{ user['username'][0].upper() }}</span>
+                </a>
+                {% endif %}
+                {% endblock %}
+            </div>
+        </div>
+    </header>
+    {% endblock %}
+
+    <main class="dashboard-main {% block main_class %}{% endblock %}" role="main">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                <div class="flash-messages" role="alert" aria-live="polite">
+                    {% for category, message in messages %}
+                        <div class="flash-message flash-{{ category }}">
+                            {{ message }}
+                        </div>
+                    {% endfor %}
+                </div>
+            {% endif %}
+        {% endwith %}
+        
+        {% block content %}{% endblock %}
+    </main>
+
+    <footer class="dashboard-footer" role="contentinfo">
+        <p>&copy; 2025 MediDose. All rights reserved.</p>
+    </footer>
+
+    <!-- Offline Indicator -->
+    <div id="offline-indicator" class="offline-indicator" hidden aria-live="polite">
+        <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">
+            <path fill="currentColor" d="M14.59 8L12 10.59 9.41 8 8 9.41 10.59 12 8 14.59 9.41 16 12 13.41 14.59 16 16 14.59 13.41 12 16 9.41 14.59 8zM12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8z"/>
+        </svg>
+        <span>You're offline. Some features may be limited.</span>
+    </div>
+
+    <!-- Scripts -->
+    <script src="{{ url_for('static', filename='pwa.js') }}"></script>
+    {% block scripts %}{% endblock %}
+</body>
+</html>
